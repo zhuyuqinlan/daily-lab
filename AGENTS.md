@@ -1,39 +1,34 @@
 # AGENTS.md
 
-个人技术学习仓库，非生产项目。无统一构建系统（无 pom.xml / package.json / build.gradle），每个学习任务独立、自包含。
+个人技术学习知识库网站（VitePress + Vue 3）。本仓库只维护网站内容，不维护外部练习任务目录或 Java 工程。
 
-## 仓库结构
+## 构建与运行
 
-三条学习路线，各自独立，不共享代码或依赖：
+- Node 与 pnpm 版本由根目录 `mise.toml` 锁定（执行 `mise install` 后可用 `mise exec -- pnpm <cmd>` 运行）。
+- 常用命令：
+  - `pnpm dev`：启动开发服务器
+  - `pnpm build`：构建到 `docs/.vitepress/dist` 并运行 `verify-links.mjs` 检查全站链接与锚点
+  - `pnpm run sync:data`：将面试题源数据编译为 `docs/.vitepress/data/interviews/*.json`，并生成跨题库索引 `docs/.vitepress/data/interview-index.json`
+  - `pnpm run typecheck`：vue-tsc 类型检查
+  - `pnpm test`：运行题库索引与无状态抽题工具单元测试（`scripts/verify-questions.mjs`）
+  - `pnpm run check`：一键执行测试 + 类型检查 + 构建与链接校验
+- `predev` 与 `prebuild` 已自动执行题库同步，直接 `pnpm dev` 或 `pnpm build` 即可。
 
-- `backend/` — 主线，Java 后端面试方向，重点投入
-- `ai-agent/` — 可选兴趣方向，跳槽前不投入（README 已标注全部"跳过"）
-- `frontend/` — 辅助方向，跳槽前仅学 `01-html`、`02-css`、`03-javascript`、`10-vue` 四章
+## 目录与内容约定
 
-每条路线为 `NN-chapter/NN-task/` 两级编号目录。各路线 README 标注了章节优先级（P0/P1/P2）和跳过项（删除线），改动前先看 README。
-
-## 任务约定
-
-每个任务目录结构：
-
-- `REQUIREMENT.md` — 任务规格：学习目标 + 验收标准。这是实现需求，不是待修改的代码
-- 实现文件 — 满足验收标准后产出；未完成的任务只有 `REQUIREMENT.md`
-- `.gitignore` — 按任务目录单独放置（如 Java 任务忽略 `*.class`）
-
-工作流：读 `REQUIREMENT.md` → 按学习目标和验收标准实现 → 确保验收标准全部满足。
-
-## Java 任务约定
-
-backend 的基础章节任务为单文件、默认包、无第三方依赖：
-
-- 文件名 `XxxDemo.java`，类名与文件名一致，`public class` 在默认包
-- 运行：`javac XxxDemo.java && java XxxDemo`
-- 文件头用 Javadoc 注明：任务编号、知识点列表、运行方式
-- `main` 方法分节演示知识点，末尾 `runTests()` 用 `check(name, ok)` 自检并汇总通过数
-- 每个任务目录放 `.gitignore` 忽略 `*.class`，勿提交编译产物
+- `docs/java`、`docs/gis`、`docs/cs-basics`、`docs/frontend`、`docs/ai`：五个知识领域的 Markdown 专题笔记。
+  - **GIS 与 Cesium 必须作为独立一级模块放在 `docs/gis/`**，不要合并进前端目录。
+- `docs/interview/`：面试题库挂载页，页面里只写 `<InterviewBoard set="题库slug" />` 和简短引导，题目内容写在 `scripts/interviews-data/*.mjs`。
+  - 新增题目必须包含「参考答案」「原理剖析」与代码示例，禁止只有问题标题的空壳。
+  - 题目的 `id` 必须全局唯一，`relatedPointIds` 只能引用 `roadmap.ts` 中真实存在的知识点 id。
+- 学习路线数据源在 `docs/.vitepress/data/roadmap.ts`，路线页展示阶段目标、每周节奏、分组概览与前置依赖，不堆砌复选框打卡。
+- 专题笔记页底部的「相关自测题」由组件自动从题库关联数据匹配生成，不要在 Markdown 笔记中手写硬编码题数列表。
+- **纯静态无持久化铁律**：本站只维护纯静态内容，不写任何 `localStorage` / `sessionStorage` / IndexedDB / Cookie 业务状态，不做打卡进度持久化与备份导入导出。刷题、闪卡、收藏等交互状态统一放在 `docs/.vitepress/data/session-store.ts`（纯内存 `reactive`），刷新即清零。
+- 全站搜索索引（`config.ts` 的 `search.options._render`）会读取 `data/interviews/*.json` 把面试题注入 MiniSearch，修改搜索相关配置后需跑 `pnpm build` 验证索引中包含题目 ID。
+- 如需让路线页的知识点链接直达某章节，给该标题显式加英文锚点：`## 标题 {#anchor}`，避免依赖中文自动锚点。
+- 主题组件与样式位于 `docs/.vitepress/theme/`，坚持简洁、留白充足、低信息密度。
 
 ## 通用规范
 
-- 注释、文档、提交信息使用中文
-- 最小修改原则，不重构无关任务
-- 优先复用同章节已实现任务的风格与结构
+- 注释、文档使用中文。
+- 最小修改原则，不引入数据库或后端服务，不做无意义的复杂功能堆砌。

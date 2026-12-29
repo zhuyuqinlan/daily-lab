@@ -1,0 +1,4 @@
+onlyBuiltDependencies:
+  - esbuild
+# esbuild 通过可选平台包 @esbuild/win32-x64 提供二进制，无需执行 postinstall；关闭严格构建报错避免安装非零退出
+strictDepBuilds: false
