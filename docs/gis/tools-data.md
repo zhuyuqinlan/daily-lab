@@ -6,7 +6,7 @@ description: 用一条完整的数据处理与发布流水线掌握 QGIS、GDAL/
 
 # GIS 工具链：QGIS、GDAL、GeoServer 与 PostGIS
 
-如果只会前端 Cesium 画图，你的角色很容易被定位为「可视化外包」。掌握这条**「原始数据 → 清洗转换 → 空间入库 → 服务发布 → 瓦片切片」全链路**，你才真正具备 GIS 工程师（特别是 GIS 后端/全栈工程师）的含金量。
+本篇梳理「原始数据 → 清洗转换 → 空间入库 → 服务发布 → 瓦片切片」完整数据链路。PostGIS 拓扑、BRIN 索引、pgRouting 与等时圈等高阶分析见 [空间数据库与空间分析进阶](/gis/postgis-spatial-analysis)。
 
 ## QGIS 与 GDAL / OGR 基础 {#qgis-gdal}
 
@@ -118,7 +118,7 @@ lon, lat, _ = ct.TransformPoint(center_x, center_y)
 
 ## PostGIS 空间查询与空间索引 {#postgis}
 
-**PostGIS** 是 PostgreSQL 数据库的空间扩展插件（装上扩展后，普通关系型数据库就具备了存储几何对象、执行空间索引、计算空间距离面积与拓扑关系的能力）。你在 GIS 公司面试 Java 后端，SQL 基本都会落到 PostGIS。
+**PostGIS** 是 PostgreSQL 的空间扩展插件，提供几何/地理对象存储、GiST 空间索引、距离面积计算与拓扑关系判断能力。
 
 ### geometry 与 geography 类型区别（面试高频）
 
@@ -167,8 +167,8 @@ LIMIT 5000;
 ```
 **`&&` 与 `ST_Intersects` 的区别（PostGIS 必懂底层）**：
 - `&&` 判断两个几何体的**最小外包矩形（MBR）是否重叠**，这个操作**能直接高效利用 GiST 空间索引**（R 树节点本身就存 MBR），筛选极快，但多边形的外包矩形大于多边形本身（凹多边形外包矩形包含很多实际不重叠的地方），所以可能多选出候选记录。
-- `ST_Intersects` 判断**真实几何形状是否相交**，它对空查询条件 `geom` 本身**默认不会走 GiST 索引**（除非是 `ST_DWithin` 或 `ST_Intersects` 内部优化器自动展开；实际上 PostgreSQL 对 `ST_Intersects` 等部分函数在 planner 层面做了 `&&` 隐式展开支持，但加上显式 `&&` 条件是最稳妥、任何复杂函数组合下都确保走索引的写法）。
-- 面试讲出「**先 `&&` 走空间索引做外包框粗筛，再精判**」的完整机制，比背「建个空间索引就好」深刻得多。
+- `ST_Intersects` 判断**真实几何形状是否相交**。PostgreSQL 规划器对简单的 `ST_Intersects(geom, const)` 会自动附加隐式 `&&` 条件走索引，但在复杂函数组合、子查询或跨投影转换中可能漏掉隐式展开；显式同时写 `geom && envelope` 是最稳妥、确保走 GiST 粗筛的写法。
+- 核心机制一句话：**先用 `&&` 走 GiST 外包框粗筛出候选行，再用精确函数做精判**。
 
 **2. 缓冲区 / 附近 5 公里查询**
 ```sql
@@ -252,7 +252,7 @@ Java 连接 PostgreSQL 除了 `org.postgresql:postgresql` 驱动外，如果希�
   - GeoServer GWC 在后台「Tile Layers → Seed/Truncate」手动提交预切任务或首次访问自动按需切片落盘。
   - 轻量化高性能瓦片服务可用 **Martin**（Rust 写的开源瓦片服务器，直接从 PostGIS 实时动态生成 MVT 矢量瓦片和从 GeoTIFF/COG 生成栅格瓦片）或 **TiTiler**（Python 的 COG/STAC 动态切片服务）。
 - **矢量切片 MVT（Mapbox Vector Tiles）**：
-  - PostGIS 原生提供 `ST_AsMVT` 聚合函数，SQL 一句就能把查询结果编码成 MVT 二进制瓦片，**配合 Java Spring Boot 接口直接出瓦片，甚至不需要 GeoServer！**（这在「Java + GIS」岗位面试中是极具说服力的工程实战点）：
+  - PostGIS 原生提供 `ST_AsMVT` 聚合函数，SQL 即可把查询结果编码为 MVT 二进制瓦片。**配合 Spring Boot 或 Martin / pg_tileserv 可直接出瓦片，无需 GeoServer**。MVT Protobuf 编码原理与 Tippecanoe 离线切图见 [矢量切片进阶](/gis/postgis-spatial-analysis#vector-tiles-mvt)：
   ```sql
   -- 给定 z, x, y 瓦片坐标，从 PostGIS 表直接生成 MVT 二进制（bytea）返回给前端
   WITH bounds AS (

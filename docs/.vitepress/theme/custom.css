@@ -2446,3 +2446,15 @@ a.kb-infogrid__item:hover {
 .kb-doc-sep { margin: 0 12px; color: var(--vp-c-divider); }
 .kb-doc-link { font-size: 13px; color: var(--vp-c-brand-1); text-decoration: none; }
 .kb-doc-link:hover { text-decoration: underline; }
+
+/* ---------- 文档树侧边栏精确高亮 ---------- */
+.VPSidebar .VPSidebarItem.kb-hash-active > .item > .link > .text,
+.VPSidebar .VPSidebarItem.kb-hash-active > .item > .text {
+  color: var(--vp-c-brand-1) !important;
+  font-weight: 600 !important;
+}
+/* 覆盖原生父级 is-active 把子项链接全部染色的问题 */
+.VPSidebar .VPSidebarItem.level-2 > .item .is-active .text,
+.VPSidebar .VPSidebarItem.is-active .items .text {
+  color: inherit;
+}

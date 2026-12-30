@@ -6,7 +6,7 @@ description: Cesium 整体架构与 Viewer/Scene/Camera、Entity 与 Primitive �
 
 # Cesium 核心架构与渲染交互
 
-如果你之前只是调过 `new Cesium.Viewer('cesiumContainer')` 和 `viewer.entities.add`，这篇会带你把 Cesium 的底层结构理清。理解它的数据模型和渲染模型，你就不至于在大规模业务里把内存和帧率玩崩。
+本篇梳理 Cesium 的渲染架构、数据模型（Entity / Primitive / DataSource）、地形影像、3D Tiles 基础以及坐标相机与材质体系。3D Tiles 规范与轻量化进阶见 [3D GIS 进阶](/gis/cesium-advanced)，性能定量排查见 [Web 空间计算与图形底层性能工程](/gis/web-spatial-perf)。
 
 ## Cesium 整体架构与核心对象 {#architecture}
 

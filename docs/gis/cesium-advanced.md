@@ -6,7 +6,7 @@ description: 3D Tiles 规范与 1.0/1.1 差异、LOD 与 SSE 屏幕空间误差�
 
 # 3D GIS 进阶：3D Tiles 规范、轻量化与大规模场景优化
 
-这是 GIS / Web3D 岗位从初级迈向中高级的分水岭。面试官问你「你们项目的倾斜摄影模型有多大？首屏加载多久？卡顿怎么优化的？」你能不能说出 **SSE、Draco/KTX2、maximumScreenSpaceError、cacheBytes、金字塔组织、GPU 纹理内存** 这些词，决定了你在面试官心中的段位。
+本篇聚焦大规模三维场景的规范与工程落地：3D Tiles 1.0/1.1 与 SSE、倾斜摄影建模与轻量化压缩、局部坐标矩阵变换、缓存与离线部署。高斯泼溅、BIM 元数据与 3D Tiles 2.0 见 [新型三维空间数据](/gis/spatial-3d-formats) 和 [BIM/CAD 数字孪生与 3D Tiles 2.0](/gis/bim-digital-twin-frontier)，CPU/GPU 定量定位见 [性能工程](/gis/web-spatial-perf)。
 
 ## 3D Tiles 规范与 1.0 和 1.1 的差异 {#lod-sse}
 
@@ -221,7 +221,7 @@ entity.orientation = Cesium.Quaternion.fromHeadingPitchRoll(hpr) // 注意 Entit
 
 ## 面试回答综合示范：「Cesium 常见性能问题及如何排查？」
 
-面试时按「**现象 → 定位工具与指标 → 根因 → 对应解决方案**」四步结构化回答（下面是完整模板，可挑选两三例配合自己真实经历展开）：
+按「**现象 → 定位工具与指标 → 根因 → 对应解决方案**」四步结构化排查，四类典型问题对照如下（更底层的定量分析方法见 [CPU 与 GPU 瓶颈定量分析](/gis/web-spatial-perf#cpu-vs-gpu-profiling)）：
 
 1. **首屏加载慢、白屏十几秒** → 打开浏览器 F12 Network 面板看瓦片请求瀑布图 → 发现首屏一次性请求了上千个瓦片或某个 `.b3dm` 瓦片单个就 50MB（说明瓦片切太碎或单个瓦片太大）以及 `tileset.json` 文件有 80MB（说明 3D Tiles 1.0 树节点全量枚举 JSON 过大） → 处理：换用 3D Tiles 1.1 隐式瓦片或精简 `tileset.json`（裁剪外部 JSON）、瓦片做 Draco/KTX2 轻量化、前端开启 `skipLevelOfDetail: true`、提高初始层级 `maximumScreenSpaceError`、服务器上 HTTP/2 与 Gzip 和 Nginx 缓存。
 2. **转动视角或拉近时帧率掉到个位数（卡顿）** → F12 Performance 面板录制 5 秒看帧耗时、右下角看 Cesium 帧率与渲染统计（或 `scene.debugShowFramesPerSecond = true`） → 区分是 **CPU 瓶颈**（火焰图里大量时间在 `Entity` 更新或 `CallbackProperty` 每帧重建几何、JS 垃圾回收 GC 卡顿）还是 **GPU/显存瓶颈**（Draw Call 次数几千次、贴图尺寸超大导致显存占满触发硬盘交换、三角面片数超过千万） → 处理：如果是 CPU 侧把 Entity 合并为 Primitive 批处理或清理 `CallbackProperty`；如果是 GPU 侧做纹理 KTX2 压缩降分辨率、模型减面、设置 `distanceDisplayCondition` 隐藏远处小对象、调大 `maximumScreenSpaceError` 减少加载精细瓦片。

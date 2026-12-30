@@ -1,48 +1,63 @@
 ---
-title: GIS 与 Cesium 模块总览
-updated: '2026-12-29'
-description: GIS 与 Cesium 独立知识体系：坐标系与投影、数据模型与 OGC 标准、GIS 工具链、Cesium 渲染架构、3D Tiles 与大规模场景优化。
+title: GIS 与 Cesium 自学文档树
+updated: '2026-12-30'
+description: GIS 与 Cesium 独立自学模块：从经纬度、坐标系、投影、GeoJSON 零基础通关，到 QGIS/GDAL/PostGIS 实操、二维 WebGIS 与 Cesium 三维开发，再到 3D Tiles 与空间性能工程。
 ---
 
-# GIS 与 Cesium 模块总览
+# GIS 与 Cesium 自学文档树 {#gis-doc-tree}
 
-这是你目标岗位中**差异化最强、护城河最深**的方向。市场上会写 Vue 管理后台的人很多，会调 Spring Boot CRUD 的人也很多，但既懂 Java 后端与空间数据服务（PostGIS / GeoServer / GDAL），又能在 Cesium 里解决坐标偏移、倾斜摄影加载、3D Tiles 性能瓶颈的工程师明显稀缺。
+本模块独立于前端开发目录，是一门完整的 **地理空间信息系统（GIS）与三维地球可视化（Cesium）系统教程**。
 
-本模块**独立于前端开发**，把工作中零散的「调 Cesium API 经验」重新组织成一张可系统复习、可应对面试深挖的知识网络。
+很多人学 GIS 一上来就卡在「WGS84 和 3857 有什么区别」「经纬度怎么还能有偏移」「加载 3D Tiles 黑屏报错」，原因是跳过了地理原理和数据工具链直接调 API。这里的文档树按真实工程成长路径组织：**先搞懂坐标和数据 → 再会用工具处理与发布数据 → 然后写代码把数据画到二维/三维网页上 → 最后深入三维数据标准与性能优化**。
 
-## 知识体系地图与阅读路线
+## 零基础怎么学？ {#how-to-start}
 
-<InfoGrid :items="[
-  { title: '01 · GIS 基础：坐标系、数据模型与 OGC', desc: '地理坐标系与投影坐标系区别、WGS84/CGCS2000/3857、矢量与栅格、空间索引、空间分析、WMS/WFS/WMTS/XYZ/TMS 对比', link: '/gis/fundamentals', tag: '第一阶段：打地基' },
-  { title: '02 · GIS 工具链与数据处理', desc: 'QGIS、GDAL/OGR 命令行实战、GeoServer 服务发布与切片、PostGIS 空间索引与查询 SQL、地形切片与数据流水线', link: '/gis/tools-data', tag: '第二阶段：跑通数据链' },
-  { title: '03 · Cesium 核心架构与渲染交互', desc: 'Viewer/Scene/Camera 架构、Entity 与 Primitive 底层取舍、影像与地形 Provider、3D Tiles/glTF/B3DM、坐标与相机变换、拾取与材质特效', link: '/gis/cesium-core', tag: '第三阶段：吃透 Cesium' },
-  { title: '04 · 3D GIS 进阶与大规模场景性能', desc: '3D Tiles 1.0 与 1.1 规范差异、LOD 与 SSE 公式推导、倾斜摄影建模链路与 OSGB/PLY/LAS、轻量化压缩、预加载与离线部署', link: '/gis/cesium-advanced', tag: '第四阶段：高级工程能力' }
-]" />
+1. 如果你从没接触过地图开发：从第 1 课「地理信息基础与坐标系通关」顺序开始读，遇到公式和换算用文中的代码算一遍。
+2. 如果你会前端但没用过 GIS 数据库：读第 2 课，跟着在 Docker 里把 PostGIS 跑起来，亲手执行空间查询 SQL。
+3. 如果你急着做出三维效果：可以直接跳到第 3 课的 Cesium 部分跑通第一个地球，再回来补坐标系与 GeoJSON 基础——否则后面模型偏移、压地下、坐标报错时你很难自己定位原因。
 
-## GIS / Cesium 面试八股专区（重点交付）
+## 自学文档树总览 {#doc-tree}
 
-按用户要求，本模块配有**独立完整的 22 道高频面试精解**（非空标题堆砌），每道题均包含：**参考答案（面试可直接口述版）→ 原理深度剖析 → 可运行代码示例（JavaScript / Cesium / SQL / Python）→ 关联知识点与笔记跳转**。支持关键词搜索、展开收起、标记「已掌握 / 待复习」（本地存储持久化）。
+- **阶段 0：地理基础与坐标系通关**
+  - [第 1 课：地理信息基础与坐标系通关](/gis/geo-zero-start)（**零基础首选正文**：矢量栅格、经纬度与椭球、投影与 EPSG、GeoJSON 嵌套层级、XYZ 瓦片规则与 OGC 服务）
+  - [GIS 原理进阶：坐标系、空间索引与 OGC](/gis/fundamentals)（在直觉之上补齐投影参数、R-Tree/Geohash、DE-9IM 拓扑、WMS/WFS/WMTS/TMS 细节）
+- **阶段 1：数据生产、工具链与空间数据库**
+  - [第 2 课：GIS 工具链与空间数据库实战](/gis/gis-toolchain-start)（**动手实操正文**：QGIS 缓冲/裁剪/重投影、GDAL 命令行转换、Docker 启动 PostGIS、空间 SQL 与 GiST 索引、GeoServer 发布服务）
+  - [工具链进阶：切片、地形与 GeoServer 细节](/gis/tools-data)（补充 quantized-mesh 地形切片、瓦片缓存与更全的命令行参数）
+  - [空间数据库与空间分析进阶](/gis/postgis-spatial-analysis)（拓扑约束、`ST_Subdivide`、BRIN 索引、pgRouting 网络分析、MVT 矢量切片与 DEM 水文分析）
+- **阶段 2：WebGIS 与 Cesium 开发实战**
+  - [第 3 课：二维 WebGIS 与 Cesium 三维开发入门](/gis/webgis-cesium-start)（**完整代码正文**：MapLibre 第一个二维地图、Cesium 离线底图三维地球、坐标转换与点击拾取、3D Tiles 加载、手机 H5 性能与触控适配、排错速查表）
+  - [Cesium 核心架构与渲染交互](/gis/cesium-core)（Viewer/Scene/Camera 架构、Entity vs Primitive 底层取舍、DataSource 与影像地形、相机控制与材质特效）
+- **阶段 3：三维数据工程、数字孪生与性能工程**
+  - [3D Tiles 规范、轻量化与大规模场景优化](/gis/cesium-advanced)（3D Tiles 1.0/1.1、SSE 屏幕误差调度、倾斜摄影数据、模型矩阵变换与裁剪、Draco/KTX2 压缩与离线部署）
+  - [新型三维空间数据：3DGS、COPC 点云与时空动态](/gis/spatial-3d-formats)（高斯泼溅原理与 Cesium 接入、COPC 单文件流式点云、I3S 格式与 CZML 动态轨迹）
+  - [BIM 数字孪生与 3D Tiles 2.0 工程](/gis/bim-digital-twin-frontier)（BIM 元数据属性表、模型单体化四方案、版本 Diff 与精确捕捉、可视域/日照空间分析）
+  - [Web 空间计算与图形底层性能工程](/gis/web-spatial-perf)（Worker 零拷贝解析、WebGL2/WebGPU 关系、CPU vs GPU 瓶颈定量定位与内存泄漏治理）
 
-<InfoGrid :items="[
-  { title: 'GIS 基础、坐标系与服务八股', desc: '11 道核心题：GIS 概念、坐标系与投影、EPSG、GeoJSON、WMS/WFS/WMTS、栅格与矢量、PostGIS 空间查询与 R-Tree 原理、空间索引、GeoServer 发布等', link: '/interview/gis-cesium/gis-basics', tag: '11 题精解' },
-  { title: 'Cesium、3D Tiles 与性能八股', desc: '11 道核心题：Entity/Primitive 区别、Cesium 渲染流程、3D Tiles 加载机制、LOD 与 SSE 原理、大规模性能优化、坐标与相机转换、倾斜摄影加载、常见性能排查、项目架构设计', link: '/interview/gis-cesium/cesium-interview', tag: '11 题精解' }
-]" />
+## 按目标选路径 {#target-paths}
 
-## 与你的工作经验如何结合（防止面试「做过但讲不深」）
+| 你的目标 | 推荐学习顺序 | 学完后能独立做出什么 |
+| --- | --- | --- |
+| **零基础转行 WebGIS / 三维开发** | 第 1 课 → 第 2 课 → 第 3 课 → `/gis/cesium-core` → `/gis/cesium-advanced` | 一个带空间查询后端（PostGIS）+ GeoServer 地图服务 + Cesium 三维模型展示与交互的前后端项目 |
+| **Java 后端转 GIS 后端** | 第 1 课 → 第 2 课 PostGIS 部分 → `/gis/postgis-spatial-analysis` → `/gis/tools-data` | 空间索引优化、周边查询/路径规划、MVT 矢量切片直出与 GeoServer 服务运维 |
+| **已有前端基础，想快速上手三维大屏** | 第 3 课（第 3~6 节）→ `/gis/cesium-core` → `/gis/bim-digital-twin-frontier` → `/gis/web-spatial-perf` | 倾斜摄影/BIM 模型加载、单体化点击高亮、轨迹动画与可视域分析的三维可视化页面 |
+| **数字孪生 / 前沿三维数据方向** | 第 1 课 → `/gis/cesium-advanced` → `/gis/spatial-3d-formats` → `/gis/bim-digital-twin-frontier` | 3DGS / 点云 / BIM 多源异构数据融合场景与 3D Tiles 2.0 元数据应用 |
 
-你工作中已接触 Three.js 和 Cesium，面试官往往会顺着你的简历追问三层：
-1. **第一层「你用过 Cesium 做什么？」** —— 准备 2～3 个具体业务场景（如三维管网/园区/城市级可视化、矢量图层叠加、空间量测与标绘、轨迹回放），不要只回答「加载模型、加点线面」。
-2. **第二层「遇到的坑怎么解决的？」** —— 这是最能拉开差距的地方。常见问题现成答案素材：
-   - 模型位置偏了 100 公里/漂在空中 → 检查 **中心点经纬度转 Cartesian3、局部坐标（ENU 或 ECEF 地心）旋转矩阵变换、模型单位缩放 scale、3D Tiles `transform` 矩阵**（见 [模型与地理坐标转换](/gis/cesium-advanced#model-transform)）。
-   - 后期标签/大量点一加多页面卡成 PPT → 排查是**频繁修改 Entity 回调属性触发重新求值**、**Primitive 未合并 draw call** 还是 **瓦片缓存不足重复请求**，用帧率、draw call 数、纹理内存定位（见 [性能优化与离线](/gis/cesium-advanced#perf-offline)）。
-   - 后端行政区划或业务矢量数据查询慢 → PostGIS **GiST 空间索引** + **ST_Intersects 与 `&&` 外包框预过滤配合** + 按 zoom 层级做 MVT 矢量切片而非返回全量 GeoJSON（见 [PostGIS 空间查询](/gis/tools-data#postgis)）。
-3. **第三层「底层规范是什么？」** —— 别人只会说 `viewer.entities.add`，你能讲清 Cesium 是 Canvas/WebGL 渲染引擎与地理空间数据引擎的结合，能讲清 WMS 是服务端动态渲染图片而 WFS 是返回矢量要素，能写出 SSE 公式推导含义——这就是竞争力的来源。
+## 本地实验环境建议 {#dev-environment}
 
-## 推荐实践环境与工具准备
+配套工具全部开源免费，按阶段逐步安装即可，不用第一天全装齐：
 
-学习本模块建议在电脑上备好以下免费开源工具（不需要购买任何商业 GIS 软件）：
-- **QGIS**（开源桌面 GIS 全能工具，查看 GeoJSON/SHP/GeoTIFF、配准、坐标转换、空间分析出图最直观）。
-- **GDAL 命令行**（QGIS 安装包自带 `OSGeo4W Shell`，里面直接可用 `ogr2ogr`、`gdalinfo`、`gdalwarp`、`gdal_translate`，无需单独编译）。
-- **PostgreSQL + PostGIS**（本地安装或用 Docker 拉取 `postgis/postgis:16-3.4` 镜像，一条命令起空间数据库）。
-- **GeoServer**（Java 写的开源地图服务引擎，与你 Java 后端技术栈天然契合，官网下 zip 解压配好 `JAVA_HOME` 即可启动）。
-- **CesiumJS + Vite**（前端工程：`pnpm create vite cesium-lab --template vue`，安装 `cesium`，注意配置静态资源拷贝插件 `vite-plugin-cesium` 或手动复制 `Build/Cesium` 静态目录，并设置 `CESIUM_BASE_URL`；练习阶段可设置 `Ion.defaultAccessToken` 用自己的免费 token 或**直接用离线公开示例瓦片/本地自切瓦片**避免依赖 Cesium Ion 云服务）。
+- **第 1 课**：一台能上网的电脑、文本编辑器（如 VS Code），浏览器打开 [geojson.io](https://geojson.io) 可以直接画图并实时查看 GeoJSON 文本（最推荐入门辅助工具）。
+- **第 2 课**：QGIS（官网 LTR 长期支持版，Windows 用户用 OSGeo4W 安装可同时获得 GDAL 命令行）、Docker Desktop（用于一键启动 `postgis/postgis` 与 `kartoza/geoserver`）、一个 SQL 客户端（DBeaver 社区版或 Navicat）。
+- **第 3 课**：Node.js 22+、pnpm、VS Code。底图学习默认使用公开 OSM 瓦片（仅限本地低频学习，遵守服务条款），也可在内网挂自己 GeoServer 发布的瓦片。
+
+## 学完之后：自测检验（可选） {#self-check}
+
+建议把对应阶段的正文和练习做完之后，再用题库检验能否口述清楚原理：
+
+- 基础阶段：[GIS 基础、坐标系与服务](/interview/gis-cesium/gis-basics)
+- 三维核心：[Cesium、3D Tiles 与性能](/interview/gis-cesium/cesium-interview)
+- 工程排障：[WebGIS 工程、坐标偏移与排障](/interview/gis-cesium/gis-webgis-engineering-plus)
+- 进阶方向：[空间数据库与空间分析进阶](/interview/gis-cesium/gis-spatial-db-advanced) · [三维前沿数据、3DGS 与 BIM 工程](/interview/gis-cesium/gis-3d-frontier)
+
+也可以结合 [AI + GIS 空间智能问答项目](/projects/ai-gis-agent) 或 [空间信息平台实战](/projects/spatial-platform) 把学到的能力串成一个完整的作品。

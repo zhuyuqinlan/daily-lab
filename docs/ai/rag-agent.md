@@ -15,7 +15,7 @@ description: Embedding 与向量数据库原理选型、RAG 全流程与混合�
 **Embedding（嵌入向量）** 是用一个高维浮点数数组（例如长度 **1024 维** 或 **768 维** 的一串小数 `[0.012, -0.45, 0.33, ...]`）把一个词、一句话、一段文档甚至一张图片映射到高维空间中的一个点。
 
 核心性质：**语义越相近的内容，在这个高维空间里的距离越近**。
-- 「武汉怎么走」和「如何去武汉市」字面上没有一个字相同，关键词搜索（`LIKE '%武汉%'`）可能搜不到，但它们表达的语义几乎一样，Embedding 向量方向非常接近，向量检索能立刻把两句匹配上！这就是语义搜索（Semantic Search）区别于传统关键词搜索的根本优势。
+- 「武汉怎么走」和「如何去武汉市」字面重合字少，关键词搜索（`LIKE '%武汉%'`）可能搜不到，但语义接近使两者的 Embedding 向量方向接近，向量检索即可召回。这是语义搜索（Semantic Search）相对传统关键词搜索的核心优势。
 - Embedding 模型与生成大模型（LLM）是两类模型：Embedding 模型（如 BGE-M3、text-embedding-3 等）只负责把文本压缩编码成固定长度向量（不理解对话生成回复），独立部署通过 Embedding API 调用。
 
 ### 相似度度量与向量索引
@@ -52,7 +52,7 @@ description: Embedding 与向量数据库原理选型、RAG 全流程与混合�
 **阶段二：在线问答（Retrieval & Generation）**
 用户提问 Query → **（可选）Query 改写/扩展** → **④ 向量检索（+ 关键词 BM25 混合检索）取 Top-K 候选片段** → **⑤ Rerank 重排序精排选 Top-N** → **⑥ 组装 Prompt 注入上下文 + 调用 LLM 生成带引用的回答** → 评估与反馈记录。
 
-### RAG 效果差怎么调优？（面试最高频场景题，占比极大）
+### RAG 效果差怎么调优？（核心场景排查方法论）
 
 RAG 人人会搭 Demo（LangChain 几行代码连起来就跑通了），真正拉开差距的是「准确率上不去怎么系统排查」。**答这类题的第一原则：先定位问题出在「检索召回」还是「生成总结」，不要瞎调 Prompt！**
 
@@ -138,7 +138,7 @@ Final Answer: 光谷广场附近两个主要公园面积合计约 170 公顷…�
 
 ### 工作流（Workflow） vs 自主 Agent（Autonomous Agent）
 
-Anthropic 在经典工程指南《Building Effective Agents》中强调了一个极重要的观点（面试引用这句话观点非常加分）：**能用简单工作流解决的问题，绝不上复杂自主 Agent！**
+Anthropic 在工程指南《Building Effective Agents》中给出的核心建议是：**能用简单工作流解决的问题，优先使用确定性工作流而非自主 Agent**。
 - **工作流（Workflow）**：由开发者预先定义好固定步骤、分支条件、并行任务和循环规则，LLM 只在其中某些节点作为「处理单元」参与（比如固定流程：① 分类用户意图 → ② 若是政策咨询走 RAG 检索分支 / 若是空间统计走 SQL 查询分支 → ③ 格式化校验结果 → ④ 生成回答）。**确定性强、延迟可控、成本可预测、测试容易**。
 - **自主 Agent**：只给目标和工具集，具体走几步、先调哪个后调哪个由模型动态决定。**灵活性高适合路径无法预知的研究/探索任务**（如「帮我调研某个课题并写报告」），但不可预测性和调试难度也最高。
 - 落地优先级：提示词工程优化 → 带检索/工具的固定工作流 → 有状态图编排的多节点 Agent → 万不得已再上开放多 Agent 协作。
@@ -150,9 +150,9 @@ Anthropic 在经典工程指南《Building Effective Agents》中强调了一个
   - 三个核心概念：**State（共享状态对象，如一个包含 messages、step_count、retrieved_docs、next_action 字段的 TypedDict 结构）**、**Nodes（节点，每个节点是一个函数：接收当前 State → 执行模型调用或工具操作 → 返回对 State 的更新补丁）**、**Edges（边，决定执行完一个节点后下一个去哪个节点，支持普通固定边 `add_edge` 和条件分支边 `add_conditional_edges` 根据节点返回值/状态字段决定走哪条路）**。
   - **循环在 LangGraph 里就是一条指回上游节点的边**（例如 Agent 节点判断有 tool_calls 就走到 Tool 节点，Tool 执行完通过边再回到 Agent 节点，Agent 判断无 tool_calls 就走 `END` 结束节点），天然清晰可视化。
   - 内置**持久化检查点（Checkpointer，把每一步的 State 快照存到 Postgres/SQLite 里）**，天然支持**断点恢复（程序崩了从上次 checkpoint 继续跑）、时间旅行调试（回放到某一步状态重跑）和人工审批中断（在危险节点前 interrupt 暂停等用户点批准再继续执行）**——这是手写裸 for 循环最难自己补齐的工程能力，也是选 LangGraph 的核心理由。
-- **Java 后端技术栈的 AI 方案（你的优势点）**：不想切 Python 时可用：
-  - **Spring AI**：Spring 官方推出的 AI 应用框架，与 Spring Boot 无缝集成（`ChatClient` 链式调用、统一各家模型 `ChatModel` 接口、`@Tool` 注解直接把 Spring Bean 方法声明为工具供 Function Calling 调用、内置 `VectorStore` 接口支持 PGvector/Milvus/Redis、RAG Advisor 拦截器模式）。适合在现有 Spring Boot 业务系统里快速嵌入 AI 助手模块。
-  - **LangChain4j**：Java 版 LangChain 生态，提供 AiServices 声明式接口（写接口注解自动生成实现）、Tools、RAG 组件支持。
+- **Java 后端技术栈的 AI 方案**：在 Java 栈内落地 AI 主要有两套主流框架（详细版本线、完整代码与双栈微服务协作见 [Java 程序员落地 AI](/ai/java-ai-spring-ai)）：
+  - **Spring AI**：Spring 官方推出的 AI 应用框架，与 Spring Boot 集成（`ChatClient` 链式调用、`ChatModel` 接口抽象、`@Tool` 注解声明工具、`VectorStore` 接口支持 pgvector/Milvus/Redis、Advisor 拦截器链实现记忆与 RAG）。
+  - **LangChain4j**：独立 JVM AI 库，提供 AI Services 声明式接口（接口注解自动生成代理实现）、Tools、RAG 组件与 MCP 支持。
 
 ## MCP 协议（Model Context Protocol） {#mcp}
 
@@ -221,5 +221,11 @@ if __name__ == "__main__":
 4. **缓存降本加速**：① 精确缓存（相同问题查询结果缓存 Redis，相同 embedding 缓存避免重复向量化）；② **语义缓存（Semantic Cache，GPTCache 思路）**：如果新问题与历史缓存问题的向量余弦相似度极高（如 > 0.95 且非时效敏感问题），直接返回缓存答案省去大模型调用（适合 FAQ 高频重复提问，时效性强的场景慎用）。
 5. **安全与合规护栏**：输入端过滤敏感词/防 Prompt 注入检测、敏感数据脱敏（用户手机号身份证不直接明文发给外部大模型 API，先本地替换占位符 `[PHONE]` 模型回答后再还原）、输出端内容审核与事实校验；数据隐私敏感行业（政务/军工）选**本地私有化部署开源模型**（如 Qwen 系列、DeepSeek 开源权重模型通过 vLLM / Ollama 在内网 GPU 服务器部署，数据不出内网——这也和你 GIS 离线部署内网场景天然契合！）。
 6. **持续评测闭环（Evals）**：建立带标准答案的测试集，每次修改 Prompt、换模型版本或调整切分/Rerank 策略前，先跑自动化评测对比准确率/忠实度有没有提升，**禁止凭感觉改一行 Prompt 直接全量上线**（Prompt 微调往往按下葫芦浮起瓢，解决了一个 case 搞坏了十个别的 case）。
+
+进阶阅读推荐：
+- [MCP 深入：规范演进、Tasks、Elicitation、OAuth 安全与实战](/ai/mcp-advanced)——深入 2025-11-25 与 2026-07-28 规范、长任务与鉴权安全。
+- [进阶 RAG：Agentic RAG、GraphRAG、多模态 RAG 与评测实战](/ai/rag-advanced-multimodal)——CRAG、知识图谱检索与多模态免 OCR 方案。
+- [上下文工程、记忆系统与 Agent Skills](/ai/context-memory-skills)——上下文压缩、记忆管理与技能包规范。
+- [Java 程序员落地 AI：Spring AI、LangChain4j 与编码 Agent 实践](/ai/java-ai-spring-ai)——Java 栈直接落地 AI 或对接 Python AI 微服务。
 
 相关题目见 [AI 应用与 Agent 高频面试题](/interview/frontend-ai/ai-agent)。

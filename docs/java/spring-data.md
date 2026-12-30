@@ -262,4 +262,9 @@ Redis 为什么快？**基于内存操作（纳秒级） + 单线程事件循环
 - **锁续期（看门狗机制）**：业务执行时间不确定，30s 过期了业务还没跑完怎么办？Redisson 客户端默认锁 TTL 30 秒，后台每 10 秒（1/3 TTL）起一个定时任务检查锁是否还被该线程持有，是则重置回 30 秒（续期），业务结束后释放锁时取消定时任务。注意：主节点宕机，异步复制到从节点前锁还没同步，把从节点升主后两个客户端可能都以为自己持有锁——严格资金类场景需考虑 RedLock，多数业务靠数据库乐观锁/唯一索引兜底最终正确性，不要过度依赖分布式锁保证金融级强一致。
 - **兜底正确性**：即使分布式锁失效，扣库存场景也可在 SQL 层面加 `UPDATE stock SET num = num - 1 WHERE sku_id = ? AND num >= 1`（利用 InnoDB 行锁原子保证不超卖，SQL 原子扣减本身就能防超卖，最简单可靠！）。
 
+延伸进阶阅读：
+- [JPA/Hibernate 一级缓存、脏检查与 N+1（对比 MyBatis）](/java/netty-jpa#jpa-n-plus-one)
+- [Spring Boot 4 / Framework 7：模块化 Starter、Jackson 3 与原生 API 版本化](/java/java25-springboot4#boot4-baseline)
+- [测试切片与 Testcontainers 数据库集成测试](/java/testing-system#testcontainers)
+
 相关面试题见 [Spring、MySQL 与 Redis 八股](/interview/java/spring-mysql-redis)。

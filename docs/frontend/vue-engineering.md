@@ -163,3 +163,5 @@ export const useUserStore = defineStore('user', {
   .map-container { width: 100%; height: 100%; position: relative; }
   </style>
   ```
+
+延伸进阶阅读：[Vue 3 底层进阶、编译优化与 Vapor Mode](/frontend/vue-advanced) · [前端工程化、构建工具链与微前端/Monorepo](/frontend/engineering-build)

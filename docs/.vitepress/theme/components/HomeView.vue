@@ -1,195 +1,295 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { stages, domainCards } from '../../data/roadmap'
-// @ts-expect-error VitePress createContentLoader 在运行期由插件编译出具名导出 data
-import { data as recentNotes } from '../../data/home.data'
-import indexData from '../../data/interview-index.json'
-import { openQuickStudy, sessionState } from '../../data/session-store'
+// @ts-expect-error VitePress 数据加载器在编译时生成具名导出 data
+import { data as curriculumData } from '../../data/curriculum.data'
+import type { Track } from '../../data/curriculum'
 import { toHref } from '../utils'
 
-const domains = domainCards.slice(0, 6)
-const recentList = computed(() => {
-  const raw = (recentNotes as any)?.value ?? recentNotes
-  return ((raw || []) as { link: string; title: string }[]).slice(0, 5)
-})
+const tracks = computed<Track[]>(() => (curriculumData as any)?.tracks ?? curriculumData ?? [])
 
-/** 每个领域卡片一键闪卡抽题（仅当前会话内存，不持久化） */
-const categoryByDomain: Record<string, string> = {
-  java: 'java',
-  gis: 'gis-cesium',
-  'cs-basics': 'cs-basics',
-  frontend: 'frontend-ai',
-  ai: 'frontend-ai'
+function firstLesson(t: Track) {
+  return t.sections[0]?.chapters[0]
 }
 
-function flashDomain(domainId: string, name: string) {
-  const cat = categoryByDomain[domainId]
-  const pool = cat
-    ? (indexData.questions as { id: string; category: string }[]).filter((q) => q.category === cat)
-    : (indexData.questions as { id: string }[])
-  openQuickStudy('custom', {
-    ids: pool.map((q) => q.id).sort(() => Math.random() - 0.5),
-    limit: 12,
-    title: `${name} · 随机闪卡`
-  })
-}
+const totalChapters = computed(() =>
+  tracks.value.reduce((sum, t) => sum + t.sections.reduce((s, sec) => s + sec.chapters.length, 0), 0)
+)
 </script>
 
 <template>
-  <div class="kb-home">
-    <!-- 首页直接给出最常用的三个入口，打开即用，不存任何持久化进度 -->
-    <section class="s-dashboard">
-      <div class="s-dash-top">
-        <h1>个人技术学习知识库</h1>
-        <p class="s-lead">以 Java 后端为主线，补强计算机基础，系统整理 GIS 与 Cesium，再深入 AI Agent 工程化。</p>
+  <div class="kb-home kb-home--learn">
+    <section class="h-hero">
+      <p class="h-eyebrow">个人自学知识库 · 纯静态网页阅读 · 适配手机 H5</p>
+      <h1>不靠刷题背八股，按文档树把技术栈学会</h1>
+      <p class="h-lead">
+        从环境搭建、第一行代码和核心概念讲起，每个知识点都有原理解释、可运行的代码示例与动手练习。
+        选一个你想学的技术栈，从第 1 章顺序读到项目实战；学完再去自测检验。
+      </p>
+      <div class="h-cta">
+        <a class="h-btn h-btn--primary" :href="toHref('/docs')">打开完整自学文档树 →</a>
+        <a class="h-btn" :href="toHref('/roadmap')">查看阶段学习路线</a>
       </div>
-
-      <div class="s-hero-cards">
-        <button type="button" class="s-hero-card hero-primary" @click="openQuickStudy('random', { title: '全站随机闪卡' })">
-          <span class="s-hero-card__num">▶</span>
-          <span class="s-hero-card__title">随机闪卡自测</span>
-          <span class="s-hero-card__go">直接抽 10 题开刷 →</span>
-        </button>
-        <a class="s-hero-card" :href="toHref('/roadmap')">
-          <span class="s-hero-card__title">🧭 学习路线</span>
-          <span class="s-hero-card__desc">按阶段顺序系统推进，含前置依赖与笔记直达</span>
-          <span class="s-hero-card__go">查看路线 →</span>
-        </a>
-        <a class="s-hero-card" :href="toHref('/gis/')">
-          <span class="s-hero-card__title">🌍 GIS 与 Cesium</span>
-          <span class="s-hero-card__desc">坐标系、3D Tiles、空间服务与三维渲染专题</span>
-          <span class="s-hero-card__go">进入专题 →</span>
-        </a>
-        <a class="s-hero-card" :href="toHref('/interview/')">
-          <span class="s-hero-card__title">📚 面试八股题库</span>
-          <span class="s-hero-card__desc">{{ indexData.total }} 题精解 · {{ indexData.sets.length }} 套题库 · 支持搜索</span>
-          <span class="s-hero-card__go">浏览题库 →</span>
-        </a>
-      </div>
-
-      <p class="s-shortcut-bar">
-        任意页面按 <kbd>Alt</kbd> + <kbd>S</kbd> 一键弹出刷题 · 刷题时 <kbd>空格</kbd> 看答案 / 下一题，<kbd>1</kbd> 卡壳（稍后重考）/ <kbd>2</kbd> 答对，<kbd>B</kbd> 收藏，<kbd>Ctrl+Z</kbd> 撤销。
-        纯静态网站，不存任何进度数据，随时随地打开即用。
+      <p class="h-meta">
+        当前共 {{ tracks.length }} 大技术栈 · {{ totalChapters }} 章系统课程 · 支持全站内容搜索与章节内小节直达
       </p>
     </section>
 
-    <section class="s-section">
-      <div class="s-head">
-        <h2>专题笔记 · 即学即测</h2>
+    <section class="h-section">
+      <div class="h-head">
+        <h2>选择技术栈，从第一课开始</h2>
+        <a :href="toHref('/docs')" class="h-more">查看全部小节树 →</a>
       </div>
-      <div class="s-domains">
-        <div v-for="d in domains" :key="d.id" class="s-domain">
-          <div class="s-domain__head">
-            <a class="s-domain__title" :href="toHref(d.href)">{{ d.name }} →</a>
-            <button type="button" class="s-domain-flash" @click="flashDomain(d.id, d.name)">▶ 抽题自测</button>
+      <div class="h-tracks">
+        <article v-for="t in tracks" :key="t.id" class="h-track" :style="{ '--accent': t.accent }">
+          <div class="h-track__top">
+            <span class="h-track__badge">{{ t.badge }}</span>
+            <a class="h-track__name" :href="toHref(t.indexLink)">{{ t.name }}</a>
           </div>
-          <p>{{ d.summary }}</p>
-        </div>
+          <p class="h-track__tagline">{{ t.tagline }}</p>
+          <div class="h-track__first">
+            <span>起步：{{ firstLesson(t)?.text }}</span>
+          </div>
+          <div class="h-track__actions">
+            <a class="h-track__start" :href="toHref(firstLesson(t)?.link || t.indexLink)">从第 1 章学起 →</a>
+            <a class="h-track__index" :href="toHref(t.indexLink)">模块文档树</a>
+          </div>
+        </article>
       </div>
     </section>
 
-    <section class="s-section">
-      <div class="s-head">
-        <h2>学习路线</h2>
-        <a class="s-more" :href="toHref('/roadmap')">查看完整路线与前置依赖 →</a>
-      </div>
-      <ol class="s-stages">
-        <li v-for="s in stages" :key="s.id">
-          <a :href="toHref('/roadmap') + '#' + s.id">
-            <span class="s-num">{{ s.number }}</span>
-            <span class="s-body">
-              <strong>{{ s.shortTitle }}</strong>
-              <small>{{ s.period }}</small>
-            </span>
-          </a>
+    <section class="h-section">
+      <div class="h-head"><h2>每个章节怎么学最有效</h2></div>
+      <ol class="h-steps">
+        <li>
+          <strong>1. 按顺序读概念</strong>
+          <p>先理解「是什么、为什么这样设计」，不要急着背定义。文中的示意图和对比表帮你建立直觉。</p>
+        </li>
+        <li>
+          <strong>2. 亲手敲一遍代码</strong>
+          <p>每章都给了完整可运行的代码与预期输出。关掉网页自己再敲一遍，报错就对照常见坑清单排查。</p>
+        </li>
+        <li>
+          <strong>3. 做章节末尾练习</strong>
+          <p>练习题放在每章末尾（附折叠提示思路），独立完成后再展开对照，检验是否真的学会。</p>
+        </li>
+        <li>
+          <strong>4. 需要时再自测</strong>
+          <p>正文底部有默认收起的可选自测，题库也保留在站内，随时用来查漏补缺，但不再喧宾夺主。</p>
         </li>
       </ol>
-    </section>
-
-    <section class="s-section s-split">
-      <div>
-        <div class="s-head">
-          <h2>热门题库直达</h2>
-          <a class="s-more" :href="toHref('/interview/')">全部题库 →</a>
-        </div>
-        <ul class="s-links">
-          <li><a :href="toHref('/interview/java/java-basic-collection')">Java 基础、集合与并发八股</a></li>
-          <li><a :href="toHref('/interview/java/redis-mq-advanced')">Redis 与消息队列进阶八股</a></li>
-          <li><a :href="toHref('/interview/java/distributed-scenario-design')">分布式、微服务与场景设计题</a></li>
-          <li><a :href="toHref('/interview/gis-cesium/gis-basics')">GIS 基础与 Cesium 八股</a></li>
-          <li><a :href="toHref('/interview/gis-cesium/gis-webgis-engineering-plus')">WebGIS 工程与 Cesium 特效实战新题</a></li>
-        </ul>
-      </div>
-      <div>
-        <div class="s-head"><h2>最近更新</h2></div>
-        <ul class="s-links">
-          <li v-for="n in recentList" :key="n.link"><a :href="toHref(n.link)">{{ n.title }}</a></li>
-        </ul>
-      </div>
     </section>
   </div>
 </template>
 
 <style scoped>
-.kb-home { max-width: 1040px; margin: 0 auto; padding: 32px 32px 80px; }
-.s-dashboard { padding-bottom: 24px; border-bottom: 1px solid var(--vp-c-divider); }
-.s-dash-top h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.6px; margin: 0 0 8px; color: var(--vp-c-text-1); }
-.s-lead { font-size: 14.5px; color: var(--vp-c-text-2); margin: 0; }
-
-.s-hero-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
-.s-hero-card {
-  display: flex; flex-direction: column; align-items: flex-start; text-align: left;
-  padding: 18px 20px; border-radius: 14px; border: 1px solid var(--vp-c-divider);
-  background: var(--vp-c-bg); color: var(--vp-c-text-1); text-decoration: none;
-  cursor: pointer; font-family: inherit; min-height: 122px;
+.kb-home--learn {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 40px 28px 88px;
 }
-.s-hero-card:hover { border-color: var(--vp-c-brand-1); text-decoration: none; }
-.s-hero-card.hero-primary { background: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); color: #fff; }
-.s-hero-card__num { font-size: 28px; font-weight: 800; line-height: 1; }
-.s-hero-card__title { font-size: 15px; font-weight: 700; margin-top: 8px; }
-.s-hero-card__desc { font-size: 12.5px; color: var(--vp-c-text-2); margin-top: 6px; line-height: 1.55; }
-.s-hero-card__go { margin-top: auto; padding-top: 12px; font-size: 12.5px; font-weight: 600; color: var(--vp-c-brand-1); }
-.s-hero-card.hero-primary .s-hero-card__go { color: #fff; }
-
-.s-shortcut-bar { margin: 14px 0 0; font-size: 12px; color: var(--vp-c-text-3); line-height: 1.8; }
-kbd { display: inline-block; padding: 0 5px; border: 1px solid var(--vp-c-divider); border-bottom-width: 2px; border-radius: 4px; background: var(--vp-c-bg-soft); font-family: var(--vp-font-family-mono); font-size: 11px; }
-
-.s-section { padding-top: 34px; }
-.s-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-.s-head h2 { font-size: 20px; font-weight: 650; margin: 0; border: none; padding: 0; }
-.s-more { font-size: 13px; color: var(--vp-c-brand-1); text-decoration: none; }
-
-.s-domains { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.s-domain { padding: 18px 20px; border: 1px solid var(--vp-c-divider); border-radius: 12px; background: var(--vp-c-bg); }
-.s-domain:hover { border-color: var(--vp-c-brand-1); }
-.s-domain__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.s-domain__title { font-size: 16px; font-weight: 600; color: var(--vp-c-text-1); text-decoration: none; }
-.s-domain__title:hover { color: var(--vp-c-brand-1); }
-.s-domain-flash { flex-shrink: 0; border: 1px solid var(--vp-c-brand-soft); background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); border-radius: 7px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-.s-domain-flash:hover { background: var(--vp-c-brand-1); color: #fff; }
-.s-domain p { margin: 10px 0 0; font-size: 13px; line-height: 1.7; color: var(--vp-c-text-2); }
-
-.s-stages { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; border-top: 1px solid var(--vp-c-divider); }
-.s-stages li { border-bottom: 1px solid var(--vp-c-divider); }
-.s-stages a { display: flex; align-items: center; gap: 14px; padding: 13px 4px; text-decoration: none; }
-.s-num { font-size: 13px; font-weight: 600; color: var(--vp-c-text-3); font-variant-numeric: tabular-nums; }
-.s-body { display: flex; flex-direction: column; gap: 2px; }
-.s-body strong { font-size: 14.5px; font-weight: 550; color: var(--vp-c-text-1); }
-.s-stages a:hover strong { color: var(--vp-c-brand-1); }
-.s-body small { font-size: 12px; color: var(--vp-c-text-3); }
-
-.s-split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
-.s-links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 11px; }
-.s-links a { font-size: 14px; color: var(--vp-c-text-2); text-decoration: none; line-height: 1.5; }
-.s-links a:hover { color: var(--vp-c-brand-1); }
-
-@media (max-width: 860px) {
-  .s-hero-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.h-hero {
+  padding: 12px 0 32px;
+  border-bottom: 1px solid var(--vp-c-divider);
 }
-@media (max-width: 720px) {
-  .kb-home { padding: 20px 20px 56px; }
-  .s-dash-top h1 { font-size: 26px; }
-  .s-domains, .s-stages, .s-split { grid-template-columns: 1fr; }
-  .s-split { gap: 28px; }
+.h-eyebrow {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--vp-c-brand-1);
+}
+.h-hero h1 {
+  margin: 0 0 16px;
+  font-size: clamp(26px, 4.6vw, 40px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--vp-c-text-1);
+}
+.h-lead {
+  margin: 0;
+  max-width: 780px;
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: var(--vp-c-text-2);
+}
+.h-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.h-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.h-btn:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+}
+.h-btn--primary {
+  background: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+  color: #fff;
+}
+.h-btn--primary:hover {
+  background: var(--vp-c-brand-2);
+  color: #fff;
+}
+.h-meta {
+  margin: 16px 0 0;
+  font-size: 12.5px;
+  color: var(--vp-c-text-3);
+}
+
+.h-section {
+  padding-top: 36px;
+}
+.h-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 18px;
+}
+.h-head h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  border: none;
+  padding: 0;
+}
+.h-more {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+}
+
+.h-tracks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.h-track {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 22px 18px;
+  border: 1px solid var(--vp-c-divider);
+  border-top: 3px solid var(--accent);
+  border-radius: 14px;
+  background: var(--vp-c-bg);
+}
+.h-track:hover {
+  box-shadow: var(--kb-shadow-hover, 0 8px 24px -12px rgba(15, 23, 42, 0.16));
+}
+.h-track__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.h-track__badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.h-track__name {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+}
+.h-track__name:hover {
+  color: var(--accent);
+}
+.h-track__tagline {
+  margin: 12px 0 14px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--vp-c-text-2);
+  flex: 1;
+}
+.h-track__first {
+  font-size: 12.5px;
+  color: var(--vp-c-text-3);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--vp-c-bg-soft);
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+.h-track__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.h-track__start {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+.h-track__index {
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+  text-decoration: none;
+}
+.h-track__start:hover,
+.h-track__index:hover {
+  text-decoration: underline;
+}
+
+.h-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.h-steps li {
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+}
+.h-steps strong {
+  font-size: 14.5px;
+  color: var(--vp-c-text-1);
+}
+.h-steps p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--vp-c-text-2);
+}
+
+@media (max-width: 820px) {
+  .kb-home--learn {
+    padding: 24px 16px 64px;
+  }
+  .h-tracks,
+  .h-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .h-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    text-align: center;
+  }
 }
 </style>

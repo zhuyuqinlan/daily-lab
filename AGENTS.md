@@ -18,6 +18,10 @@
 
 - `docs/java`、`docs/gis`、`docs/cs-basics`、`docs/frontend`、`docs/ai`：五个知识领域的 Markdown 专题笔记。
   - **GIS 与 Cesium 必须作为独立一级模块放在 `docs/gis/`**，不要合并进前端目录。
+  - **网站定位是「按文档树自学的正文教程」，不是纯题库站**：每个技术栈都要包含面向零基础的入门课（完整解释概念 + 可运行完整代码 + 预期输出 + 常见坑 + 章节末尾动手练习），不能只写面试要点或结论。
+  - 全站课程文档树结构统一维护在 `docs/.vitepress/data/curriculum.ts`（技术栈 Track → 阶段 Section → 章节 Chapter），章节内小节目录由 `docs/.vitepress/data/curriculum.data.ts` 自动读取各 Markdown 的 `##` 标题生成（无需手抄锚点）。新增章节后需同步在 `curriculum.ts` 中登记，`pnpm run verify:curriculum` 会校验课程文件与锚点是否存在，并检查正文代码块外是否有未用行内代码包裹的裸 HTML/泛型尖括号（防炸 Vue 模板）。
+  - 页面底部与侧边栏的面试题仅作为「学完后的可选自测」（默认折叠或放页面末尾），首页、导航和侧边栏主体必须是教程文档树。
+- **H5 / 移动端适配要求**：修改主题组件或自定义 CSS 时，必须用响应式媒体查询兼顾 375px～390px 手机宽度：禁止横向整页溢出（表格横向滚动容器、长代码 `overflow-x: auto` 而不是撑破页面、文本 `overflow-wrap`）、触控点击目标不小于约 40px、考虑顶部导航安全距离（`var(--vp-nav-height)`）与底部安全区（`env(safe-area-inset-bottom)`）。写示例 HTML/CSS 时也建议兼顾响应式。
 - `docs/interview/`：面试题库挂载页，页面里只写 `<InterviewBoard set="题库slug" />` 和简短引导，题目内容写在 `scripts/interviews-data/*.mjs`。
   - 新增题目必须包含「参考答案」「原理剖析」与代码示例，禁止只有问题标题的空壳。
   - 题目的 `id` 必须全局唯一，`relatedPointIds` 只能引用 `roadmap.ts` 中真实存在的知识点 id。

@@ -17,6 +17,12 @@ const categoryLabels: Record<string, string> = {
 
 const categoryOrder = ['java', 'gis-cesium', 'cs-basics', 'frontend-ai']
 
+const statsLabel = computed(() => {
+  const filtered = props.category ? sets.filter((s) => s.category === props.category) : sets
+  const total = filtered.reduce((acc, s) => acc + s.count, 0)
+  return `共 ${filtered.length} 套题库 · ${total} 道精解题`
+})
+
 const groups = computed(() => {
   const filtered = props.category ? sets.filter((s) => s.category === props.category) : sets
   return categoryOrder
@@ -48,6 +54,7 @@ function flashSet(item: { title: string; questionIds: string[] }) {
 
 <template>
   <div class="qd">
+    <p class="qd-stats">{{ statsLabel }}</p>
     <div v-for="g in groups" :key="g.label" class="qd-group">
       <h3 class="qd-group__title">{{ g.label }}</h3>
       <div class="qd-grid">
@@ -68,6 +75,7 @@ function flashSet(item: { title: string; questionIds: string[] }) {
 
 <style scoped>
 .qd { margin: 16px 0 24px; }
+.qd-stats { margin: 0 0 12px; font-size: 13.5px; font-weight: 600; color: var(--vp-c-text-2); }
 .qd-group { margin-bottom: 22px; }
 .qd-group__title { font-size: 18px; font-weight: 650; margin: 20px 0 12px; border: none; padding: 0; }
 .qd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

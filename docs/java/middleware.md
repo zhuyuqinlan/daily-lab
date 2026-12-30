@@ -163,4 +163,8 @@ Nginx / 网关层：负载均衡、IP/接口维度限流、黑白名单、静态
 - **抢红包 / 抽奖系统**：红包金额预分配（二倍均值算法随机拆包存入 Redis List，拆包时在发红包那一刻算好存起来，抢的时候直接 `LPOP` 弹出金额 O(1) 极快，比临时计算再算库存快得多）。
 - **GIS 空间检索接口设计**：地图视野内点要素展示（`bbox` 查询），当缩放级别低（Zoom 小）框内可能有百万 POI 时，**不要直接返回全部点**（序列化与前端渲染直接卡死），按缩放级别聚合（PostGIS `ST_SnapToGrid` 网格聚合或 GeoHash 聚合返回数量聚合点，放大到高 Zoom 再返回具体 POI），结合空间索引与 Redis 热点区域缓存。
 
+延伸进阶阅读：
+- [微服务治理深入：Nacos 2.x、Sentinel、Seata AT/TCC 与 OpenTelemetry](/java/microservice-governance#spring-cloud-versions)
+- [可观测性与 DevOps：Prometheus PromQL、Arthas、Docker 与 K8s](/java/observability-devops#prometheus-promql)
+
 项目落地练习见 [空间信息综合服务平台](/projects/spatial-platform) 与 [高并发缓存实战](/projects/high-concurrency)。

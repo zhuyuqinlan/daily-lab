@@ -6,6 +6,8 @@ description: 面向有工作经验开发者的 Java 语言核心原理复盘：�
 
 # Java 核心：集合、泛型、IO 与反射
 
+> **给自学者的一段导读**：这篇笔记面向已经掌握 Java 基础语法的读者，侧重于集合源码、泛型擦除、并发容器与 IO/NIO 的底层原理剖析。如果你刚刚接触 Java、连变量循环或类与对象都还不熟悉，**建议先回到 [Java 后端自学文档树](/java/) 从 [第 1 课：环境搭建与第一个 Java 程序](/java/start-env-syntax) 按顺序学起**，读完零基础三课（[环境搭建与语法](/java/start-env-syntax) → [流程控制与方法](/java/start-control-oop) → [面向对象与集合异常](/java/start-class-exception)）后再回到这里，理解源码机制会轻松很多。
+
 ## 语法与面向对象 {#语法与面向对象}
 
 日常业务代码大家都会写，面试真正考察的是**边界与设计语义**：
@@ -44,6 +46,7 @@ Java 泛型是**编译期类型检查工具**，JVM 运行期基本不知道泛�
 
 - **JDK 动态代理**：基于接口，利用 `Proxy.newProxyInstance` 在运行期生成实现相同接口的代理类，核心回调在 `InvocationHandler.invoke`。
 - **CGLIB 代理**：基于继承目标类生成子类（ASM 字节码生成），因此目标类或目标方法若为 `final` 则无法代理。Spring Boot 2.x 起 AOP 默认使用 CGLIB（`proxyTargetClass=true`），所以即使没有接口也能代理。
+- 深入阅读：[JDK 动态代理与 CGLIB/ByteBuddy 底层对比](/java/juc-jvm-internals#dynamic-proxy)、[字节码指令与 invokedynamic 原理](/java/juc-jvm-internals#method-invocation)。
 
 ## 集合框架 {#集合框架}
 
@@ -120,6 +123,7 @@ HashMap 是 Java 面试出现频率最高的问题，建议能手画这张结构
 - **NIO（非阻塞 / IO 多路复用）**：三大核心组件 **Buffer（缓冲区）**、**Channel（通道）**、**Selector（多路复用选择器）**。一个线程可通过 `Selector.select()` 监听多个 Channel 的就绪事件（读/写/连接），只有有事件时才处理，极大减少阻塞线程数。
 - **Linux 底层多路复用演进**：`select`（fd 集合有 1024 限制，每次全量拷贝并轮询 `O(n)`）→ `poll`（去掉数量上限但仍轮询）→ **epoll**（红黑树维护 fd，事件就绪回调放入就绪链表，`epoll_wait` 只返回活跃 fd，复杂度近似 `O(1)`）。Redis、Netty 的高性能都建立在 epoll 多路复用上。
 - **BIO 装饰器模式**：`BufferedInputStream` 装饰 `FileInputStream` 加一层 8KB 内存缓冲区，减少频繁的系统调用（用户态 ↔ 内核态切换），这正是「**设计模式源于 JDK 源码**」的经典例子。
+- 深入阅读：[从 NIO 到 Netty：EventLoop 与 ByteBuf 网络编程](/java/netty-jpa#netty-architecture)、[select/poll/epoll 与零拷贝底层机制](/cs-basics/os-linux-deep#io-syscall-epoll)。
 
 ## 常见设计模式（结合 JDK 与 Spring） {#设计模式}
 

@@ -64,7 +64,7 @@ function flashPoint(pointId: string, name: string) {
         </div>
       </div>
       <p class="rm-lead">
-        主线顺序：Java 基础与计算机基础 → Spring/数据库/缓存消息 → 高并发与系统设计 → 项目与面试冲刺；GIS 与 Cesium 并行，AI Agent 后期突破。
+        主线顺序：Java 与计算机基础 → Spring/数据库/缓存消息 → 高并发、微服务与云原生 → 项目与面试冲刺；GIS 与 Cesium 作为独立重点并行，前端体系穿插补强，AI Agent 与 MCP 新规范后期集中突破。
         点「▶ 刷题」可在当前页直接自测对应关联题，纯内存练习不打卡。
       </p>
     </header>

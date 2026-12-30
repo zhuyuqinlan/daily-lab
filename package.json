@@ -17,7 +17,8 @@
     "sync:data": "node scripts/sync-interviews.mjs",
     "verify:links": "node scripts/verify-links.mjs",
     "test": "node scripts/verify-questions.mjs",
-    "check": "pnpm run test && pnpm run typecheck && pnpm run build"
+    "verify:curriculum": "node scripts/verify-curriculum.mjs",
+    "check": "pnpm run verify:curriculum && pnpm run test && pnpm run typecheck && pnpm run build"
   },
   "devDependencies": {
     "@types/markdown-it": "^14.2.0",

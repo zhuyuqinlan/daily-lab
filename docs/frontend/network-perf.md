@@ -221,3 +221,5 @@ self.onmessage = (e) => {
 ```
 
 相关题目见 [前端核心与 Vue 八股](/interview/frontend-ai/frontend) 与 [前端 JS/安全/工程化补强](/interview/frontend-ai/frontend-interview-plus)。
+
+延伸进阶阅读：[浏览器渲染进阶、安全深水区与 SSR/流式渲染](/frontend/browser-sec-ssr) · [前端工程化、构建工具链与微前端](/frontend/engineering-build)

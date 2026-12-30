@@ -22,8 +22,8 @@ description: 说明原仓库学习骨架清理结果与知识体系迁移去向�
 | 操作系统与计算机网络 | [操作系统与网络笔记](/cs-basics/os-network) + [基础八股](/interview/cs-basics/network-os) |
 | 数据结构与算法 | [算法套路笔记](/cs-basics/algorithm)（做题建议直接刷 LeetCode 高频题） |
 | Spring / MySQL / Redis / MQ / 微服务分布式 | [Spring 与数据库缓存](/java/spring-data)、[中间件与分布式](/java/middleware) + [八股](/interview/java/spring-mysql-redis) |
-| 旧八股题单（只有问题无答案） | [面试八股专区](/interview/)（15 套 158 道附参考答案、原理、代码与常见追问的精解题） |
+| 旧八股题单（只有问题无答案） | [面试八股专区](/interview/)（各技术栈分专题的精解题库，题量与套数见总览实时统计，每题附参考答案、原理剖析与代码示例） |
 | 前端 HTML/CSS/JS/TS/Vue/工程化 | [前端模块](/frontend/) |
-| GIS / Cesium（原仓库空白） | [GIS 与 Cesium 独立模块](/gis/) + 4 套共 42 道 GIS/Cesium/WebGIS 八股 |
+| GIS / Cesium（原仓库空白） | [GIS 与 Cesium 独立模块](/gis/) + GIS/Cesium/WebGIS 分专题八股题库 |
 | AI Agent（原纯目标骨架） | [AI 与 Agent 模块](/ai/) |
 | 项目实战（原平铺项目骨架） | [项目方案与简历指南](/projects/) |

@@ -141,4 +141,9 @@ JDK 21 正式引入**虚拟线程（Virtual Threads，`Thread.ofVirtual()`）**�
 - 对**高并发 IO 密集型**服务（大量调数据库、HTTP 微服务）非常友好：以前受线程池大小限制并发上限，用虚拟线程可以开几十万个虚拟线程（编码仍是同步阻塞风格，不用写复杂的响应式回调链）。
 - **不适用**：CPU 密集型计算（计算不会让出载体线程，多开虚拟线程不提升吞吐）；注意避免在 `synchronized` 块内做长耗时阻塞 IO（早期 JDK21 中 synchronized 内阻塞会导致载体线程也被钉住 pinning，JDK24 JEP 491 已大幅改善这一限制）。
 
+延伸进阶阅读：
+- [LongAdder 分段累加、StampedLock 与 ThreadLocal TTL](/java/juc-jvm-internals#atomic-classes)
+- [Java 21～25 并发演进：JEP 491 去 Pinning 与 Scoped Values](/java/java25-springboot4#java-25-language)
+- [Arthas 在线诊断进阶](/java/observability-devops#arthas) 与 [JVM 容器感知及 K8s 优雅停机](/java/observability-devops#kubernetes-deploy)
+
 相关面试题精练见 [Java 基础、集合与并发八股](/interview/java/java-basic-collection)。

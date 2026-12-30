@@ -7,6 +7,7 @@ import InterviewBoard from './components/InterviewBoard.vue'
 import QuestionDirectory from './components/QuestionDirectory.vue'
 import RelatedQuiz from './components/RelatedQuiz.vue'
 import InfoGrid from './components/InfoGrid.vue'
+import DocTreeExplorer from './components/DocTreeExplorer.vue'
 import './custom.css'
 
 export default {
@@ -19,5 +20,6 @@ export default {
     app.component('QuestionDirectory', QuestionDirectory)
     app.component('RelatedQuiz', RelatedQuiz)
     app.component('InfoGrid', InfoGrid)
+    app.component('DocTreeExplorer', DocTreeExplorer)
   }
 } satisfies Theme

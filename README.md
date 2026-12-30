@@ -1,6 +1,6 @@
 # 个人技术学习知识库
 
-基于 **VitePress + Vue 3** 的个人静态知识库网站，专注三块内容：**学习路线、专题笔记、面试八股**。已内置「**间隔复习 + 主动回忆盲测 + 自动自测关联 + 进度备份**」的完整学习闭环，共 **15 套面试题库、158 道精解题**（参考 JavaGuide、小林coding、CS-Notes、GIS 研习社与 2026 年主流 Agent 面经高频考点）。
+基于 **VitePress + Vue 3** 的个人静态知识库网站，专注三块内容：**学习路线、专题笔记、面试八股**。覆盖 Java 后端、GIS 与 Cesium、计算机基础、前端工程、AI 与 Agent 五大技术栈的成体系笔记，内置「**主动回忆盲测 + 笔记自动关联自测 + 原地闪卡重考**」闭环。面试题由 `scripts/interviews-data/*.mjs` 统一编译生成（参考 JavaGuide、小林coding、CS-Notes、OGC/Cesium 官方规范与最新 Agent 面经高频考点），题量与套数见站内题库总览实时统计。
 
 ## 快速启动（使用 mise 管理 Node 和 pnpm）
 
@@ -61,14 +61,14 @@ mise exec -- pnpm run check      # 一键跑完：单测 + 类型检查 + 全站
 │   ├── cs-basics/               # 计算机基础与算法笔记
 │   ├── frontend/                # 前端笔记
 │   ├── ai/                      # AI 与 Agent 笔记
-│   ├── interview/               # 面试八股页面（题库总览与 15 套题库挂载页）
+│   ├── interview/               # 面试八股页面（题库总览与各分专题题库挂载页）
 │   ├── projects/                # 项目方案与简历指南
 │   ├── guide/                   # 调研选型、重构说明与维护规范
 │   └── .vitepress/              # 配置、主题组件与路线数据
 ├── scripts/
-│   ├── interviews-data/         # 面试题库源数据（15 套 158 题精解）
+│   ├── interviews-data/         # 面试题库源数据（按技术栈分专题的 .mjs 源文件）
 │   ├── sync-interviews.mjs      # 题库编译为 JSON 并校验（同时生成跨题库索引 interview-index.json）
-│   ├── verify-progress.mjs      # 间隔重复与题库索引单元测试
+│   ├── verify-questions.mjs     # 题库索引完整性与无状态抽题工具单元测试
 │   └── verify-links.mjs         # 构建后全站链接与锚点检查
 └── .github/workflows/deploy.yml # GitHub Pages 自动部署
 ```
